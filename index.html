@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>969 SNOS</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #000000;
+            --card: #0a0a0a;
+            --accent: #ff0000;
+            --text: #ffffff;
+            --text-light: #aaaaaa;
+            --error: #ff3333;
+            --success: #00ff00;
+            --border: #222222;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: var(--card);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.1);
+            animation: fadeIn 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        h1 {
+            color: var(--accent);
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-light);
+            font-size: 14px;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: #111111;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(255, 0, 0, 0.2);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        button {
+            background: var(--accent);
+            color: black;
+            border: none;
+            padding: 14px;
+            border-radius: 4px;
+            font-weight: 700;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 10px;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        button:hover {
+            background: #ff3333;
+            color: white;
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 24px 0;
+        }
+        
+        .spinner {
+            border: 3px solid rgba(255, 0, 0, 0.2);
+            border-top: 3px solid var(--accent);
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 12px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .result {
+            display: none;
+            padding: 16px;
+            border-radius: 4px;
+            margin-top: 20px;
+            animation: fadeIn 0.4s;
+            font-size: 14px;
+            text-align: center;
+        }
+        
+        .success {
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid var(--success);
+            color: var(--success);
+        }
+        
+        .error {
+            background: rgba(255, 51, 51, 0.1);
+            border: 1px solid var(--error);
+            color: var(--error);
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            color: var(--text-light);
+            font-size: 14px;
+        }
+        
+        .stat-box {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+        
+        .progress-container {
+            margin-top: 20px;
+            background: #111111;
+            border-radius: 4px;
+            height: 6px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .console {
+            background: #111111;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 12px;
+            margin-top: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--text-light);
+            height: 120px;
+            overflow-y: auto;
+        }
+        
+        .console-line {
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+        
+        .console-success {
+            color: var(--success);
+        }
+        
+        .console-error {
+            color: var(--error);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>969 SNOS</h1>
+        
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" placeholder="@username" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="reason">Тип нарушения</label>
+            <select id="reason">
+                <option value="spam">Спам</option>
+                <option value="scam">Мошенничество</option>
+                <option value="violence">Насилие</option>
+                <option value="copyright">Авторские права</option>
+                <option value="fake">Фейк</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="details">Дополнительно</label>
+            <textarea id="details" placeholder="Детали нарушения..."></textarea>
+        </div>
+        
+        <button id="submit-btn">
+            ЗАПУСТИТЬ SNOS
+        </button>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>SNOS В ПРОЦЕССЕ...</p>
+        </div>
+        
+        <div class="result" id="result"></div>
+        
+        <div class="console" id="console">
+            <div class="console-line">> Система 969 SNOS готова к работе</div>
+            <div class="console-line">> Ожидание ввода цели...</div>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-value" id="total-reports">0</div>
+                <div>Всего SNOS</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="today-reports">0</div>
+                <div>Сегодня</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="success-rate">0%</div>
+                <div>Успех</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const submitBtn = document.getElementById('submit-btn');
+        const loading = document.getElementById('loading');
+        const result = document.getElementById('result');
+        const progressBar = document.getElementById('progress-bar');
+        const totalReportsEl = document.getElementById('total-reports');
+        const todayReportsEl = document.getElementById('today-reports');
+        const successRateEl = document.getElementById('success-rate');
+        const consoleEl = document.getElementById('console');
+        
+        let totalReports = 0;
+        let todayReports = 0;
+        let successRate = 0;
+        
+        function addConsoleLine(text, type = '') {
+            const line = document.createElement('div');
+            line.className = `console-line ${type}`;
+            line.textContent = `> ${text}`;
+            consoleEl.appendChild(line);
+            consoleEl.scrollTop = consoleEl.scrollHeight;
+        }
+        
+        submitBtn.addEventListener('click', function() {
+            const username = document.getElementById('username').value.trim();
+            const reason = document.getElementById('reason').value;
+            
+            // Проверка на @
+            if (!username.startsWith('@')) {
+                showResult('ОШИБКА: Username должен начинаться с @', 'error');
+                addConsoleLine(`Ошибка валидации: ${username} (требуется @)`, 'console-error');
+                return;
+            }
+            
+            // Показываем анимацию загрузки
+            submitBtn.disabled = true;
+            loading.style.display = 'block';
+            result.style.display = 'none';
+            
+            // Очищаем консоль и добавляем новое сообщение
+            addConsoleLine(`Инициализация SNOS для цели: ${username}`);
+            addConsoleLine(`Тип нарушения: ${document.getElementById('reason').options[document.getElementById('reason').selectedIndex].text}`);
+            addConsoleLine('Запуск процедуры...');
+            
+            // Генерируем случайное количество жалоб (100-500)
+            const reportsCount = Math.floor(Math.random() * 401) + 100;
+            
+            // Имитация процесса отправки
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.floor(Math.random() * 10) + 5;
+                if (progress > 100) progress = 100;
+                progressBar.style.width = progress + '%';
+                
+                // Добавляем сообщения в консоль
+                if (progress === 25) {
+                    addConsoleLine('Установка соединения с серверами Telegram...');
+                } else if (progress === 50) {
+                    addConsoleLine('Генерация фейковых аккаунтов для SNOS...');
+                } else if (progress === 75) {
+                    addConsoleLine(`Подготовка ${reportsCount} жалоб...`);
+                }
+                
+                if (progress === 100) {
+                    clearInterval(interval);
+                    
+                    // Обновляем статистику
+                    todayReports += reportsCount;
+                    totalReports += reportsCount;
+                    successRate = Math.min(100, successRate + Math.floor(Math.random() * 5) + 1);
+                    
+                    totalReportsEl.textContent = totalReports.toLocaleString();
+                    todayReportsEl.textContent = todayReports.toLocaleString();
+                    successRateEl.textContent = successRate + '%';
+                    
+                    // Показываем результат
+                    loading.style.display = 'none';
+                    
+                    const messages = [
+                        `SNOS УСПЕШЕН: ${reportsCount} жалоб отправлено на ${username}`,
+                        `${username} ЗАФИКСИРОВАН: ${reportsCount} violations`,
+                        `ЦЕЛЬ УНИЧТОЖЕНА: ${reportsCount} SNOS reports`,
+                        `ОБРАБОТКА ЗАВЕРШЕНА: ${reportsCount} жалоб на ${username}`
+                    ];
+                    
+                    const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+                    showResult(randomMessage, 'success');
+                    
+                    // Добавляем финальное сообщение в консоль
+                    addConsoleLine(`SNOS завершен: ${reportsCount} жалоб отправлено`, 'console-success');
+                    addConsoleLine(`Цель ${username} добавлена в базу данных`, 'console-success');
+                    addConsoleLine('Ожидание новой цели...');
+                    
+                    submitBtn.disabled = false;
+                    
+                    // Сбрасываем прогресс бар через 2 секунды
+                    setTimeout(() => {
+                        progressBar.style.width = '0%';
+                    }, 2000);
+                }
+            }, 50);
+        });
+        
+        function showResult(message, type) {
+            result.textContent = message;
+            result.className = 'result ' + type;
+            result.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
